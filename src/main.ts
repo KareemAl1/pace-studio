@@ -224,6 +224,14 @@ function goChapter(index:number){
   window.scrollTo({top:top+travel*index/3,behavior:'instant'});chapter(index);queue();
 }
 chapterButtons.forEach(button=>button.addEventListener('click',()=>{if(exploring)exitExplore();goChapter(Number(button.dataset.chapterGo));}));
+// Arrow keys step through the chapters the same way they step through the finishes.
+chapterButtons.forEach((button,i)=>button.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();const last=chapterButtons.length-1;
+  const next=event.key==='Home'?0:event.key==='End'?last:event.key==='ArrowRight'?Math.min(last,i+1):Math.max(0,i-1);
+  if(next===i)return;
+  chapterButtons[next].focus({preventScroll:true});if(exploring)exitExplore();goChapter(next);
+}));
 function view(name:ExploreView,event?:Event){
   if(!exploring||!stage)return;
   stage.setExploreView(name,performance.now(),duration());yaw=0;pitch=0;zoom=1;
