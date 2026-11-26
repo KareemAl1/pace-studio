@@ -282,6 +282,18 @@ $('#replay-intro').addEventListener('click',()=>{
   if(exploring)exitExplore();window.scrollTo({top:0,behavior:'instant'});startIntro();
 });
 $('#change-finish').addEventListener('click',()=>finishButtons[finishes.indexOf(finish)].focus({preventScroll:true}));
+// Copies a link that reopens the campaign in the finish you chose. The label
+// swaps to a confirmation for a moment so you know it worked without a popup.
+const share=$<HTMLButtonElement>('#share-look');let shareTimer=0;
+share.addEventListener('click',async()=>{
+  const url=new URL(location.href);url.hash='';url.searchParams.set('finish',finish);
+  for(const key of ['inspect','view','motion'])url.searchParams.delete(key);
+  let copied=false;
+  try{await navigator.clipboard.writeText(url.toString());copied=true;}catch{/* Some browsers block the clipboard, so say where the link is instead. */}
+  share.classList.toggle('is-copied',copied);clearTimeout(shareTimer);
+  shareTimer=window.setTimeout(()=>share.classList.remove('is-copied'),2200);
+  status.textContent=copied?`Link to PACE 01 in ${names[finish]} copied.`:'Copying is blocked here. The link to this look is in the address bar.';
+});
 addEventListener('scroll',()=>{if(introPlaying&&scrollY>20)finishIntro();queue();},{passive:true});
 addEventListener('resize',()=>{stage?.resize();queue();},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else{if(introPlaying)finishIntro();queue();}});
