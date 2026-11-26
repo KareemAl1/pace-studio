@@ -172,6 +172,8 @@ function updateFinishUI(){
     button.querySelector('b')!.textContent=active?'Selected':'Select';
   });
   document.querySelectorAll('[data-finish-name]').forEach(el=>el.textContent=names[finish]);
+  // The tab says which finish you're on, so a saved or shared tab reads right.
+  document.title=`PACE — After Hours / ${names[finish]}`;
   frames.hero.setAttribute('aria-label',`PACE 01 in ${names[finish]}, original running-shoe concept`);
   document.querySelectorAll<HTMLImageElement>('img[data-poster]').forEach(img=>{
     img.src=`/renders/${finish}-${img.dataset.poster}.webp`;
@@ -194,6 +196,15 @@ finishButtons.forEach((button,i)=>{
     event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?2:(i+(['ArrowRight','ArrowDown'].includes(event.key)?1:2))%3;
     finishButtons[next].focus();chooseFinish(finishes[next],event);
   });
+});
+// 1, 2 and 3 switch the colorway from anywhere on the page, like flipping
+// through swatches. Typing in a control or holding a modifier is left alone.
+addEventListener('keydown',event=>{
+  if(event.metaKey||event.ctrlKey||event.altKey||event.repeat)return;
+  const index=['1','2','3'].indexOf(event.key);if(index<0)return;
+  const target=event.target as HTMLElement|null;
+  if(target?.closest('input,select,textarea,[contenteditable="true"]'))return;
+  finishIntro();chooseFinish(finishes[index],event);
 });
 function clearSelectedView(){cameraButtons.forEach(button=>button.setAttribute('aria-pressed','false'));}
 async function enterExplore(){
