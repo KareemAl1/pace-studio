@@ -22,6 +22,16 @@ const hotspotButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-h
 const finishes:ColorwayName[] = ['volt','ice','infrared'];
 const palettes:Record<ColorwayName,number[]> = {volt:[215,255,49],ice:[148,210,255],infrared:[255,111,96]};
 const names:Record<ColorwayName,string> = {volt:'Volt',ice:'Ice',infrared:'Infrared'};
+// The tab icon wears the finish too. Volt keeps the original brand mark; Ice and
+// Infrared sit on the night background so the lighter colors still read small.
+const faviconColors:Record<ColorwayName,[string,string]> = {volt:['#173bf4','#ddff00'],ice:['#090b0d','#94d2ff'],infrared:['#090b0d','#ff6f60']};
+const favicon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+function tintFavicon(){
+  if(!favicon)return;
+  const [bg,fg]=faviconColors[finish];
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${bg}"/><path d="M16 48 24 16h20c16 0 11 23-3 23H29l-2 9zm17-23-2 6h9c4 0 5-6 1-6z" fill="${fg}"/></svg>`;
+  favicon.href=`data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
 let finish:ColorwayName = finishes.includes(params.get('finish') as ColorwayName) ? params.get('finish') as ColorwayName : 'volt';
 let stage:Stage|undefined, pending:Promise<void>|undefined, raf=0;
 let fallbackOnly=params.get('view')==='static', exploring=false, currentChapter=-1;
@@ -173,7 +183,7 @@ function updateFinishUI(){
   });
   document.querySelectorAll('[data-finish-name]').forEach(el=>el.textContent=names[finish]);
   // The tab says which finish you're on, so a saved or shared tab reads right.
-  document.title=`PACE — After Hours / ${names[finish]}`;
+  document.title=`PACE — After Hours / ${names[finish]}`;tintFavicon();
   frames.hero.setAttribute('aria-label',`PACE 01 in ${names[finish]}, original running-shoe concept`);
   document.querySelectorAll<HTMLImageElement>('img[data-poster]').forEach(img=>{
     img.src=`/renders/${finish}-${img.dataset.poster}.webp`;
