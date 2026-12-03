@@ -261,9 +261,18 @@ function view(name:ExploreView,event?:Event){
 }
 cameraButtons.forEach(button=>button.addEventListener('click',event=>view(button.dataset.camera as ExploreView,event)));
 const hotspotCopy={knit:['01 / Directional knit','Follow the paired yarn pattern across the upper and into the fitted collar. Closely spaced ribs change direction around the foot.'],heel:['02 / Fitted heel','A thin knit neck flows into the rear textile panel. Bonded support wraps the foot without a thick padded opening.'],sole:['03 / Sculpted foam','Two recessed channels follow the foam rocker. Shallow rubber pods sit underfoot, leaving the sculpted profile visible.']};
-hotspotButtons.forEach(button=>button.addEventListener('click',event=>{
-  const name=button.dataset.hotspot as 'knit'|'heel'|'sole';view(name,event);$('#hotspot-note').hidden=false;$('#hotspot-label').textContent=hotspotCopy[name][0];$('#hotspot-description').textContent=hotspotCopy[name][1];
-}));
+type Hotspot='knit'|'heel'|'sole';
+const hotspotOrder:Hotspot[]=['knit','heel','sole'];
+const hotspotNames:Record<Hotspot,string>={knit:'Knit',heel:'Heel',sole:'Sole'};
+let openHotspot:Hotspot='knit';
+function showHotspot(name:Hotspot,event?:Event){
+  openHotspot=name;view(name,event);$('#hotspot-note').hidden=false;
+  $('#hotspot-label').textContent=hotspotCopy[name][0];$('#hotspot-description').textContent=hotspotCopy[name][1];
+  // The note ends on the next detail, so the three read like a short guided tour.
+  $('#next-hotspot-name').textContent=hotspotNames[hotspotOrder[(hotspotOrder.indexOf(name)+1)%hotspotOrder.length]];
+}
+hotspotButtons.forEach(button=>button.addEventListener('click',event=>showHotspot(button.dataset.hotspot as Hotspot,event)));
+$('#next-hotspot').addEventListener('click',event=>showHotspot(hotspotOrder[(hotspotOrder.indexOf(openHotspot)+1)%hotspotOrder.length],event));
 $('#close-hotspot').addEventListener('click',()=>{$('#hotspot-note').hidden=true;frames.explore.focus({preventScroll:true});});
 function adjust(action:string,event:Event){
   if(!exploring)return;clearSelectedView();

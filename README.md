@@ -9,7 +9,7 @@ A launch page for a running shoe that doesn't exist. One 3D shoe moves through f
 ## What it does
 
 - **Scroll story.** Native scrolling drives the camera through four chapters. Scroll back up and every move reverses cleanly.
-- **Explore mode.** Drag or use the keyboard to rotate and zoom, jump between camera presets and open material hotspots.
+- **Explore mode.** Drag or use the keyboard to rotate and zoom, jump between camera presets and open material hotspots. Each detail note ends with a link to the next one, so knit, heel and sole read like a short tour.
 - **Three finishes.** Volt, Ice and Infrared swap materials and lighting on the same model without reloading it, and a swap can be interrupted halfway.
 - **Flip finishes from the keyboard.** Press 1, 2 or 3 anywhere to switch colorway, and the tab title follows the finish.
 - **Share your look.** The closing scene copies a clean link that reopens the campaign in the finish you picked.
