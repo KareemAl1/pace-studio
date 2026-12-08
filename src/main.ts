@@ -229,7 +229,7 @@ function exitExplore(returnToStory=false,restoreFocus=true){
   if(!exploring)return;
   if(drag){if(frames.explore.hasPointerCapture(drag.id))frames.explore.releasePointerCapture(drag.id);drag=undefined;}
   const now=performance.now();exploring=false;root.dataset.mode='story';
-  stage?.setExplore(false,now,duration());$('#explore-controls').hidden=true;$('#hotspots').hidden=true;$('#hotspot-note').hidden=true;
+  stage?.setExplore(false,now,duration());$('#explore-controls').hidden=true;$('#hotspots').hidden=true;closeHotspot();
   if(lastFrame&&!isReduced())frameReturn={from:lastFrame,started:now};
   if(returnToStory){goChapter(Math.max(0,currentChapter));const focusTarget=staticStory()?document.querySelectorAll<HTMLElement>('.static-story article')[Math.max(0,currentChapter)]:chapterButtons[Math.max(0,currentChapter)];if(staticStory())focusTarget.tabIndex=-1;focusTarget.focus({preventScroll:true});}
   else if(restoreFocus)$('#enter-explore').focus({preventScroll:true});
@@ -267,13 +267,16 @@ const hotspotNames:Record<Hotspot,string>={knit:'Knit',heel:'Heel',sole:'Sole'};
 let openHotspot:Hotspot='knit';
 function showHotspot(name:Hotspot,event?:Event){
   openHotspot=name;view(name,event);$('#hotspot-note').hidden=false;
+  // The marker for the open note stays filled in, so you can see which spot the text is about.
+  hotspotButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.hotspot===name)));
   $('#hotspot-label').textContent=hotspotCopy[name][0];$('#hotspot-description').textContent=hotspotCopy[name][1];
   // The note ends on the next detail, so the three read like a short guided tour.
   $('#next-hotspot-name').textContent=hotspotNames[hotspotOrder[(hotspotOrder.indexOf(name)+1)%hotspotOrder.length]];
 }
 hotspotButtons.forEach(button=>button.addEventListener('click',event=>showHotspot(button.dataset.hotspot as Hotspot,event)));
 $('#next-hotspot').addEventListener('click',event=>showHotspot(hotspotOrder[(hotspotOrder.indexOf(openHotspot)+1)%hotspotOrder.length],event));
-$('#close-hotspot').addEventListener('click',()=>{$('#hotspot-note').hidden=true;frames.explore.focus({preventScroll:true});});
+function closeHotspot(){$('#hotspot-note').hidden=true;hotspotButtons.forEach(button=>button.setAttribute('aria-pressed','false'));}
+$('#close-hotspot').addEventListener('click',()=>{closeHotspot();frames.explore.focus({preventScroll:true});});
 function adjust(action:string,event:Event){
   if(!exploring)return;clearSelectedView();
   if(action==='left')yaw-=.18;if(action==='right')yaw+=.18;

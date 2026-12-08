@@ -67,3 +67,4 @@ html[data-motion=full] .story-copy.is-active>.detail-caption{animation-delay:240
 .hotspot-note>.hotspot-next{position:static;width:auto;height:auto;min-height:44px;font-size:12px;display:inline-block;line-height:44px;margin-top:6px;margin-bottom:-12px;padding:0;color:var(--accent);text-decoration-color:rgba(var(--accent-rgb),.45)}
 .hotspot-next:hover,.hotspot-next:focus-visible{text-decoration-color:var(--accent)}
 .hotspot-next span{color:inherit}
+.hotspots button[aria-pressed=true] span{background:var(--accent);color:#090b0d}
