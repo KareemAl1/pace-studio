@@ -277,6 +277,7 @@ hotspotButtons.forEach(button=>button.addEventListener('click',event=>showHotspo
 $('#next-hotspot').addEventListener('click',event=>showHotspot(hotspotOrder[(hotspotOrder.indexOf(openHotspot)+1)%hotspotOrder.length],event));
 function closeHotspot(){$('#hotspot-note').hidden=true;hotspotButtons.forEach(button=>button.setAttribute('aria-pressed','false'));}
 $('#close-hotspot').addEventListener('click',()=>{closeHotspot();frames.explore.focus({preventScroll:true});});
+$('#hotspot-note').addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();closeHotspot();frames.explore.focus({preventScroll:true});}});
 function adjust(action:string,event:Event){
   if(!exploring)return;clearSelectedView();
   if(action==='left')yaw-=.18;if(action==='right')yaw+=.18;
@@ -290,7 +291,8 @@ function adjust(action:string,event:Event){
 }
 document.querySelectorAll<HTMLButtonElement>('[data-orbit]').forEach(button=>button.addEventListener('click',event=>adjust(button.dataset.orbit!,event)));
 frames.explore.addEventListener('keydown',event=>{
-  if(event.key==='Escape'){exitExplore();return;}
+  // Escape peels back one layer at a time: an open detail note first, then Explore itself.
+  if(event.key==='Escape'){if(!$('#hotspot-note').hidden){closeHotspot();return;}exitExplore();return;}
   if(!exploring&&['Enter',' '].includes(event.key)){event.preventDefault();void enterExplore();return;}
   const action:Record<string,string>={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down','+':'zoom-in','=':'zoom-in','-':'zoom-out',Home:'reset','0':'reset'};
   if(exploring&&action[event.key]){event.preventDefault();adjust(action[event.key],event);}
